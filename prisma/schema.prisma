@@ -16,7 +16,7 @@ model User {
   id        String    @id @default(cuid())
   name      String
   email     String    @unique
-  role      Role
+  role      String
   field     String?
   createdAt DateTime  @default(now())
 
