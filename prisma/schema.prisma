@@ -1,0 +1,51 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  MENTOR
+  MENTEE
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  role      Role
+  field     String?
+  createdAt DateTime  @default(now())
+
+  // Relations
+  slots     Slot[]    @relation("MentorSlots")
+  bookings  Booking[] @relation("MenteeBookings")
+}
+
+model Slot {
+  id         String    @id @default(cuid())
+  mentorId   String
+  mentor     User      @relation("MentorSlots", fields: [mentorId], references: [id])
+
+  startTime  DateTime
+  endTime    DateTime
+  isBooked   Boolean   @default(false)
+
+  booking    Booking?
+  createdAt  DateTime  @default(now())
+}
+
+model Booking {
+  id         String    @id @default(cuid())
+  slotId     String    @unique
+  slot       Slot      @relation(fields: [slotId], references: [id])
+
+  menteeId   String
+  mentee     User      @relation("MenteeBookings", fields: [menteeId], references: [id])
+
+  status     String    @default("booked")
+  createdAt  DateTime  @default(now())
+}
